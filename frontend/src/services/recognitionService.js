@@ -4,6 +4,10 @@ export function getRecognition(options) {
   return apiRequest('/recognition/latest', options);
 }
 
+export function getNumberRecognition(options) {
+  return apiRequest('/recognition/numbers/latest', options);
+}
+
 export function getSequenceRecognition(options) {
   return apiRequest('/recognition/sequence', options);
 }

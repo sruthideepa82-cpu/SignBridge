@@ -1,8 +1,14 @@
 import { ArrowLeft, Check, CornerDownLeft, Delete, FlaskConical, Send, Trash2, Undo2, WrapText } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import CameraControls from '../components/camera/CameraControls.jsx';
+import CameraPreview from '../components/camera/CameraPreview.jsx';
 import { AppPageHeader, buttonClass, Panel } from '../components/app/ui.jsx';
+import useCamera, { CAMERA_STATUS } from '../hooks/useCamera.js';
+import useRecognition from '../hooks/useRecognition.js';
+import useSignBuffer from '../hooks/useSignBuffer.js';
 import { conversationActions } from '../lib/conversationStore.js';
+import { describeRecognition } from '../lib/recognitionStatus.js';
 import {
   addLetter,
   addSpace,
@@ -51,6 +57,21 @@ export default function FingerspellingPage() {
   const [builder, setBuilder] = useState(createBuilder);
   const [correcting, setCorrecting] = useState(null);
   const [status, setStatus] = useState('');
+  const camera = useCamera();
+  const cameraLive = camera.status === CAMERA_STATUS.LIVE;
+  const { result: recognition, error: recognitionError, failures } = useRecognition(cameraLive);
+  const signBuffer = useSignBuffer(recognition, { failures });
+  const cameraView = describeRecognition(recognition, recognitionError, cameraLive);
+
+  // Letters the camera has committed (held over several frames by useSignBuffer) move into the word builder as
+  // 'model' letters. The buffer is cleared after each move, so every committed letter is added once.
+  const { items: bufferItems, clear: clearBuffer } = signBuffer;
+  useEffect(() => {
+    if (bufferItems.length === 0) return;
+    const letters = bufferItems.filter((item) => item.type === 'letter');
+    setBuilder((state) => letters.reduce((next, item) => addLetter(next, item.label, 'model', item.confidence), state));
+    clearBuffer();
+  }, [bufferItems, clearBuffer]);
 
   const update = (next) => setBuilder(next);
   const sendState = sendableText(builder);
@@ -92,7 +113,15 @@ export default function FingerspellingPage() {
 
   const send = () => {
     if (sendState.error) return;
-    conversationActions.append({ text: sendState.text, source: sendState.source, speaker: 'deaf' });
+    // A message that contains any camera letter is marked experimental, because the model is unverified.
+    const usesCameraLetters = builder.confirmed.some((word) => word.items.some((item) => item.source === 'model'))
+      || builder.current.some((item) => item.source === 'model');
+    conversationActions.append({
+      text: sendState.text,
+      source: sendState.source,
+      speaker: 'deaf',
+      ...(usesCameraLetters ? { experimental: true } : {}),
+    });
     setBuilder((state) => clearAll(state));
     setStatus(`Sent to your conversation: ${sendState.text}`);
   };
@@ -119,12 +148,29 @@ export default function FingerspellingPage() {
       />
 
       <div role="note" className="rounded-xl border border-app-border bg-app-surface px-4 py-3 text-xs leading-relaxed text-app-muted">
-        Letters come from typing here or from simulated test input. No trained alphabet model is loaded, so the app does not recognise signs
-        into letters yet. Suggestions only complete the spelling of what you typed.
+        Letters come from typing, from simulated test input, or from the camera. Camera letters come from an experimental alphabet model
+        trained on an unverified dataset and not yet checked by a qualified ISL signer. Suggestions only complete the spelling of what you typed.
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
+          <Panel title="Camera letters" description="Start the camera and hold one letter steady. It is added after it is seen on six frames in a row." labelledBy="camera-letters-title">
+            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
+              <div className="flex min-w-0 flex-col gap-3">
+                <p className="text-xs text-app-muted" data-testid="camera-letter-status">
+                  <span className="font-semibold text-app-text">{cameraView.label}.</span> {cameraView.text}
+                </p>
+                {signBuffer.holding && (
+                  <p className="text-xs text-app-muted" data-testid="camera-letter-holding">
+                    Holding {signBuffer.holding.label}: {signBuffer.holding.count} of {signBuffer.holding.of} frames.
+                  </p>
+                )}
+                <CameraControls status={camera.status} onStart={camera.startCamera} onStop={camera.stopCamera} />
+              </div>
+              <CameraPreview status={camera.status} streamUrl={camera.streamUrl} errorMessage={camera.errorMessage} onStreamError={camera.handleStreamError} />
+            </div>
+          </Panel>
+
           <Panel title="Word being built" description="Type A to Z. Space confirms the word. Enter confirms it too." labelledBy="builder-title">
             <div className="min-h-16 rounded-lg border border-app-border bg-app-bg px-4 py-3">
               <p className="break-words text-2xl font-semibold tracking-wide text-app-text" data-testid="builder-text" aria-live="polite">

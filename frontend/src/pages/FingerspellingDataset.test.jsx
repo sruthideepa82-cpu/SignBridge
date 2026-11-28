@@ -211,10 +211,11 @@ describe('Fingerspelling builder', () => {
     expect(screen.getByTestId('builder-text')).toHaveTextContent('HOT');
   });
 
-  it('says plainly that no trained model is loaded', () => {
+  it('says plainly that camera letters come from an experimental, unverified model', () => {
     renderApp('/fingerspelling');
 
-    expect(screen.getByRole('note')).toHaveTextContent('No trained alphabet model is loaded');
+    expect(screen.getByRole('note')).toHaveTextContent('Camera letters come from an experimental alphabet model');
+    expect(screen.getByRole('note')).toHaveTextContent('not yet checked by a qualified ISL signer');
   });
 });
 

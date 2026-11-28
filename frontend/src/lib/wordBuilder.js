@@ -3,7 +3,7 @@
 // Letter sources (each letter records where it came from, and the source decides what may be sent):
 //   'manual'     typed by the user on the keyboard
 //   'suggestion' filled in by applying a word suggestion
-//   'model'      from a trained recognizer. No model exists yet, so nothing in the app produces this source
+//   'model'      from the camera's alphabet model, held steady by useSignBuffer. The model is experimental and unverified
 //   'simulated'  from a test sequence. Clearly labelled, and never sent to a conversation
 //
 // Nothing here recognises signs. The builder only arranges letters that were given to it.

@@ -7,6 +7,8 @@ import ContributePage from './pages/ContributePage.jsx';
 import { developerToolsEnabled } from './config/developerTools.js';
 import DatasetCollectorPage from './pages/DatasetCollectorPage.jsx';
 import FingerspellingPage from './pages/FingerspellingPage.jsx';
+import NumbersPage from './pages/NumbersPage.jsx';
+import StaticPhraseValidationPage from './pages/StaticPhraseValidationPage.jsx';
 import ConversationDetailPage from './pages/ConversationDetailPage.jsx';
 import CollectionStudioPage from './pages/CollectionStudioPage.jsx';
 import ConversationsPage from './pages/ConversationsPage.jsx';
@@ -59,6 +61,8 @@ export default function App() {
           element={developerToolsEnabled() ? <DatasetCollectorPage /> : <NotFoundPage />}
         />
         <Route path="fingerspelling" element={<FingerspellingPage />} />
+        <Route path="numbers" element={<NumbersPage />} />
+        <Route path="static-phrases" element={<StaticPhraseValidationPage />} />
         <Route
           path="community"
           element={

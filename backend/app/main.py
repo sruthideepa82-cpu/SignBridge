@@ -97,6 +97,7 @@ def create_app(
     app.state.settings = settings
     app.state.camera_service = camera
     app.state.recognizer = StaticRecognizer(settings.recognition_model_path, settings.recognition_threshold)
+    app.state.number_recognizer = StaticRecognizer(settings.number_model_path, settings.number_threshold)
     app.state.phrase_recognizer = PhraseRecognizer(settings.phrase_model_path, settings.phrase_threshold)
     app.state.dataset_store = DatasetStore(
         settings.dataset_dir,

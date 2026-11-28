@@ -176,7 +176,9 @@ describe('Quick Phrases', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
     fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete phrase' }));
     expect(screen.queryByRole('button', { name: 'Call my brother.' })).not.toBeInTheDocument();
-  });
+    // This test renders the whole app and performs about twelve synchronous interactions. It takes about 3.3 s alone and
+    // exceeded the 5 s default when the full suite ran in parallel. The longer limit only covers that cost.
+  }, 20000);
 
   it('searches every category', () => {
     renderApp('/phrases');

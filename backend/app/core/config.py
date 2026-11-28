@@ -53,6 +53,13 @@ class Settings(BaseSettings):
     recognition_model_path: Path = BACKEND_DIR.parent / "ai-engine" / "models" / "static_classifier.joblib"
     recognition_threshold: float = Field(default=0.7, ge=0.0, le=1.0)
 
+    # Number classifier (0-9) trained by ai-engine/training/numbers. Experimental and research-only: the
+    # training images come from a dataset with research-use terms. It is not in the production models folder.
+    number_model_path: Path = (
+        BACKEND_DIR.parent / "ai-engine" / "experiments" / "numbers_v1" / "numbers_classifier.joblib"
+    )
+    number_threshold: float = Field(default=0.7, ge=0.0, le=1.0)
+
     # Temporal sign model trained by signbridge_training/02_train.py. The folder also holds features.py,
     # which the backend imports so training and serving share one feature function.
     sequence_code_dir: Path = BACKEND_DIR.parent / "signbridge_training"

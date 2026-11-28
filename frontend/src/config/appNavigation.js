@@ -2,6 +2,8 @@ import { developerToolsEnabled } from './developerTools.js';
 import {
   BookOpen,
   Database,
+  Hash,
+  ListChecks,
   Type,
   FlaskConical,
   GraduationCap,
@@ -57,6 +59,8 @@ export const APP_SECTIONS = [
 export const APP_EXTRA_ITEMS = [
   { label: 'Voice to Text', to: '/voice-to-text', icon: Mic, section: 'Workspace' },
   { label: 'Fingerspelling', to: '/fingerspelling', icon: Type, section: 'Tools' },
+  { label: 'Numbers 0–9', to: '/numbers', icon: Hash, section: 'Tools' },
+  { label: 'Static phrases (11)', to: '/static-phrases', icon: ListChecks, section: 'Tools' },
 ];
 
 export function allAppPages() {

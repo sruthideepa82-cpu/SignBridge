@@ -433,6 +433,10 @@ def test_gemini_session_is_rotated_before_its_time_limit(api: TestClient, gemini
         ws.send_json(START)
         ws.receive_json()
         ws.send_bytes(PCM_100_MS)
+        # The server handles messages in order. Waiting for this pong proves the first frame reached the first
+        # session before the clock moves; otherwise the rotation can run first and the frame lands in the new session.
+        ws.send_json({"type": "ping"})
+        assert ws.receive_json() == {"type": "pong"}
         clock.now += 600
         ws.send_bytes(PCM_100_MS)
         ws.send_json({"type": "ping"})

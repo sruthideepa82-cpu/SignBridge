@@ -27,6 +27,10 @@ def get_recognizer(request: Request) -> StaticRecognizer:
     return request.app.state.recognizer
 
 
+def get_number_recognizer(request: Request) -> StaticRecognizer:
+    return request.app.state.number_recognizer
+
+
 def get_sequence_recognizer(request: Request) -> SequenceRecognizer:
     return request.app.state.sequence_recognizer
 
@@ -38,6 +42,7 @@ def get_phrase_recognizer(request: Request) -> PhraseRecognizer:
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 CameraServiceDep = Annotated[CameraService, Depends(get_camera_service)]
 RecognizerDep = Annotated[StaticRecognizer, Depends(get_recognizer)]
+NumberRecognizerDep = Annotated[StaticRecognizer, Depends(get_number_recognizer)]
 
 SequenceRecognizerDep = Annotated[SequenceRecognizer, Depends(get_sequence_recognizer)]
 PhraseRecognizerDep = Annotated[PhraseRecognizer, Depends(get_phrase_recognizer)]
