@@ -1,11 +1,37 @@
 from fastapi import APIRouter
 
 from app.api.dependencies import CameraServiceDep, RecognizerDep, SequenceRecognizerDep
-from app.schemas.recognition import RecognitionResponse, SequenceResponse, SequenceTopItem
+from app.schemas.recognition import LandmarkRecognitionRequest, RecognitionResponse, SequenceResponse, SequenceTopItem
 from app.services.recognition_service import Prediction
 from app.services.sequence_recognizer import MIN_HAND_FRAME_SHARE, build_window
 
 router = APIRouter(prefix="/recognition", tags=["recognition"])
+
+
+@router.post("/landmarks", response_model=RecognitionResponse)
+def browser_landmark_recognition(payload: LandmarkRecognitionRequest, recognizer: RecognizerDep) -> RecognitionResponse:
+    """Classify browser-extracted hands without accessing any server camera.
+
+    This is the existing experimental static-letter model, not temporal ISL word recognition.
+    Public deployments must add authentication and request limits at the service boundary.
+    """
+    base = {
+        "threshold": recognizer.threshold,
+        "frame_sequence": payload.frame_sequence,
+        "experimental": recognizer.experimental,
+        "verification": recognizer.verification,
+    }
+    if not recognizer.available:
+        return RecognitionResponse(status="no_model", detail=recognizer.error, **base)
+    if not payload.hands:
+        return RecognitionResponse(status="no_hand", **base)
+    predictions, errors = [], []
+    for hand in payload.hands:
+        try:
+            predictions.append(recognizer.predict(hand))
+        except ValueError as error:
+            errors.append(str(error))
+    return combine_hand_predictions(predictions, errors, base)
 
 
 @router.get("/latest", response_model=RecognitionResponse)

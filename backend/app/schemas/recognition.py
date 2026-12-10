@@ -1,6 +1,18 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
+
+
+Coordinate = Annotated[float, Field(allow_inf_nan=False, ge=-100, le=100)]
+HandLandmarks = Annotated[list[tuple[Coordinate, Coordinate, Coordinate]], Field(min_length=21, max_length=21)]
+
+
+class LandmarkRecognitionRequest(BaseModel):
+    """One browser frame, not raw video. Stateless: never opens the server camera."""
+
+    model_config = ConfigDict(extra="forbid")
+    hands: list[HandLandmarks] = Field(max_length=2)
+    frame_sequence: int = Field(ge=1, le=2**53 - 1, strict=True)
 
 
 class RecognitionResponse(BaseModel):
