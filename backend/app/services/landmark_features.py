@@ -3,6 +3,12 @@
 Used by the training scripts in ai-engine/ and by the live recognizer, so both see the same features.
 The wrist is moved to the origin, and everything is scaled by the wrist-to-middle-knuckle distance in the
 image plane. That makes the features independent of where the hand is and how close it is to the camera.
+
+Coordinates are MediaPipe normalized input-image xyz, never CSS-preview coordinates or world landmarks.
+X increases image-right, Y image-down, and Z is relative to the wrist (smaller is nearer).
+Do not reflect X or negate Z: training and inference share this exact function. Handedness is not
+part of this single-hand contract. Scale normalization intentionally removes apparent approach/recede;
+the 63 features describe handshape, not absolute camera depth.
 """
 
 import numpy as np
